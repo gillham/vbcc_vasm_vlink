@@ -43,7 +43,12 @@ runs:
         tar xzf "$GITHUB_ACTION_PATH/vasm.tar.gz" -C "$work/src"
         tar xzf "$GITHUB_ACTION_PATH/vlink.tar.gz" -C "$work/src"
         make -C "$work/src/vasm" CPU=${{ inputs.cpu }} SYNTAX=${{ inputs.syntax }}
-        make -C "$work/src/vlink"
+        # vlink 0.18a calls chmod() in its Windows code without the header that declares
+        # it, which newer versions of gcc refuse: the header is given here, so that the
+        # archive stays as it is
+        config=""
+        if [ "$RUNNER_OS" = "Windows" ]; then config="-include io.h"; fi
+        make -C "$work/src/vlink" CONFIG="$config"
         for tool in "vasm/vasm${{ inputs.cpu }}_${{ inputs.syntax }}" vlink/vlink; do
           if [ -f "$work/src/$tool.exe" ]; then cp "$work/src/$tool.exe" "$work/bin/"; else cp "$work/src/$tool" "$work/bin/"; fi
         done

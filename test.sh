@@ -55,7 +55,9 @@ echo -e "\033[1;33m****** VASM ******\033[0m"
 cd vasm && make CPU=m68k SYNTAX=mot -j 4 && cd -
 
 echo -e "\033[1;33m****** VLINK ******\033[0m"
-cd vlink && make -j 4 && cd -
+# (vlink 0.18a on Windows: chmod() without its header, which newer gcc refuses)
+[[ "$OSTYPE" == "msys"* ]] && vlinkconfig="-include io.h" || vlinkconfig=""
+cd vlink && make -j 4 CONFIG="$vlinkconfig" && cd -
 
 echo -e "\033[1;33m****** VBCC ******\033[0m"
 [[ "$OSTYPE" == "msys"* ]] && numcpu="1" || numcpu="4"
