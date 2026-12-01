@@ -61,7 +61,7 @@ echo "OSTYPE=$OSTYPE OS=$OS CONFIG=$vlinkconfig"
 cd vlink && make -j 4 CONFIG="$vlinkconfig" && cd -
 
 echo -e "\033[1;33m****** VBCC ******\033[0m"
-[[ "$OSTYPE" == "msys"* ]] && numcpu="1" || numcpu="4"
+[[ "$OS" == "Windows_NT" ]] && numcpu="1" || numcpu="4"
 cd vbcc && make TARGET=m68k -j ${numcpu} && cd -
 
 echo -e "\033[1;33m****** CREATE OUTPUT ******\033[0m"
@@ -73,7 +73,7 @@ cp -r vbcc/bin     build/vbcc
 cp -r vbcc/config  build/vbcc
 cp -r vbcc/targets build/vbcc
 
-if [[ "$OSTYPE" == "msys"* ]]; then
+if [[ "$OS" == "Windows_NT" ]]; then
     sed -ie 's/$VBCC/%VBCC%/g' build/vbcc/config/*
 fi
 
