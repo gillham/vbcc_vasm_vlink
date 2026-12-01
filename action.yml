@@ -1,0 +1,53 @@
+# Builds vasm and vlink from the unmodified source archives of this repository, on the
+# runner of the workflow that uses it, and puts them on the PATH:
+#
+#     - uses: gillham/vbcc_vasm_vlink@<commit>
+#     - run: vasmm68k_mot -Felf -o prog.o prog.asm && vlink -o prog prog.o
+#
+# Nothing is downloaded but this repository, and no binary leaves the runner: the tools
+# are kept only in the cache of the repository whose workflow runs.
+name: Set up vasm and vlink
+description: Builds vasm and vlink from their unmodified source archives and puts them on the PATH
+inputs:
+  cpu:
+    description: The CPU module of vasm (the tool is named vasm<cpu>_<syntax>)
+    default: m68k
+  syntax:
+    description: The syntax module of vasm
+    default: mot
+outputs:
+  bin:
+    description: The directory that holds the two tools
+    value: ${{ steps.key.outputs.bin }}
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        sum=$(cat vasm.tar.gz vlink.tar.gz | (sha256sum 2>/dev/null || shasum -a 256) | cut -c1-16)
+        echo "key=vasm-vlink-$RUNNER_OS-$RUNNER_ARCH-${{ inputs.cpu }}-${{ inputs.syntax }}-$sum" >> "$GITHUB_OUTPUT"
+        echo "bin=$RUNNER_TEMP/vasm-vlink/bin" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/vasm-vlink/bin
+        key: ${{ steps.key.outputs.key }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -e
+        work="$RUNNER_TEMP/vasm-vlink"
+        mkdir -p "$work/src" "$work/bin"
+        tar xzf "$GITHUB_ACTION_PATH/vasm.tar.gz" -C "$work/src"
+        tar xzf "$GITHUB_ACTION_PATH/vlink.tar.gz" -C "$work/src"
+        make -C "$work/src/vasm" CPU=${{ inputs.cpu }} SYNTAX=${{ inputs.syntax }}
+        make -C "$work/src/vlink"
+        for tool in "vasm/vasm${{ inputs.cpu }}_${{ inputs.syntax }}" vlink/vlink; do
+          if [ -f "$work/src/$tool.exe" ]; then cp "$work/src/$tool.exe" "$work/bin/"; else cp "$work/src/$tool" "$work/bin/"; fi
+        done
+    - shell: bash
+      run: |
+        echo "$RUNNER_TEMP/vasm-vlink/bin" >> "$GITHUB_PATH"
+        ls -l "$RUNNER_TEMP/vasm-vlink/bin"

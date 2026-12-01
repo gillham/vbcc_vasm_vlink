@@ -1,0 +1,25 @@
+# The action of this repository (action.yml) on the three systems: the tools are built
+# and assemble and link a small program.  Nothing is uploaded.
+name: action
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  tools:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+    - uses: actions/checkout@v4
+    - uses: ./
+    - name: Assemble and link
+      shell: bash
+      run: |
+        printf '        section text,code\nstart:  moveq   #42,d0\n        rts\n' > t.asm
+        vasmm68k_mot -m68000 -Felf -quiet -o t.o t.asm
+        vlink -b rawbin1 -o t.bin t.o
+        test "$(od -An -tx1 t.bin | tr -d ' \n')" = 702a4e75
