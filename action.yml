@@ -40,8 +40,11 @@ runs:
         set -e
         work="$RUNNER_TEMP/vasm-vlink"
         mkdir -p "$work/src" "$work/bin"
-        tar xzf "$GITHUB_ACTION_PATH/vasm.tar.gz" -C "$work/src"
-        tar xzf "$GITHUB_ACTION_PATH/vlink.tar.gz" -C "$work/src"
+        # (the archives come through standard input: on Windows their path begins with
+        # a drive letter and a colon, which tar takes for the name of another machine)
+        cd "$work/src"
+        tar xzf - < "$GITHUB_ACTION_PATH/vasm.tar.gz"
+        tar xzf - < "$GITHUB_ACTION_PATH/vlink.tar.gz"
         make -C "$work/src/vasm" CPU=${{ inputs.cpu }} SYNTAX=${{ inputs.syntax }}
         # vlink 0.18a calls chmod() in its Windows code without the header that declares
         # it, which newer versions of gcc refuse: the header is given here, so that the
