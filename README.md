@@ -27,7 +27,7 @@ artifacts of its workflows, and there should never be.
 
 ```yaml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: gillham/vbcc_vasm_vlink@<commit>
       - run: vasmm68k_mot -Felf -o prog.o prog.asm && vlink -o prog prog.o
 ```

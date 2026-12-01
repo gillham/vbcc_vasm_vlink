@@ -30,7 +30,7 @@ runs:
         echo "key=vasm-vlink-$RUNNER_OS-$RUNNER_ARCH-${{ inputs.cpu }}-${{ inputs.syntax }}-$sum" >> "$GITHUB_OUTPUT"
         echo "bin=$RUNNER_TEMP/vasm-vlink/bin" >> "$GITHUB_OUTPUT"
     - id: cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ${{ runner.temp }}/vasm-vlink/bin
         key: ${{ steps.key.outputs.key }}
